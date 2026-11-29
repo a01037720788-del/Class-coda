@@ -1,3 +1,4 @@
+import turtleSource from './turtle.py?raw';
 // Separate worker per run; no application credentials are passed to Python.
 self.onmessage = async ({data}) => {
   let count=0;
@@ -7,6 +8,9 @@ self.onmessage = async ({data}) => {
     // Module worker: load the ESM distribution from the pinned CDN.
     const {loadPyodide}=await import(/* @vite-ignore */ cdn+'pyodide.mjs');
     const py=await loadPyodide({indexURL:cdn});
+    let draws=0; self.codaTurtle = raw => { if (++draws > 20000) throw new Error('Turtle drawing limit exceeded'); self.postMessage({type:'turtle', command:JSON.parse(raw)}); };
+    py.FS.writeFile('/home/pyodide/turtle.py', turtleSource);
+    await py.loadPackagesFromImports(data.code);
     self.postMessage({type:'ready'});
     py.setStdout({batched:s=>emit(s+'\n')});
     py.setStderr({batched:s=>emit(s+'\n')});
