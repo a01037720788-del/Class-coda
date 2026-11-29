@@ -9,6 +9,7 @@ import { appPath } from "@/lib/basePath";
 
 const baseMenuItems = [
   { path: "/admin/students", label: "학생 관리", icon: Users },
+  { path: "/admin/student-deletion", label: "학생 삭제 및 복구", icon: Users },
   { path: "/admin/subjects", label: "과목 관리", icon: BookOpen },
 ];
 
