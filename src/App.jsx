@@ -18,6 +18,7 @@ import StudentLayout from '@/components/student/StudentLayout';
 import SubjectGuard from '@/components/student/SubjectGuard';
 
 // Admin Pages (lazy) — 학생 관리 전용
+const StudentCheck = lazy(() => import('@/pages/admin/StudentCheck'));
 const StudentDeletion = lazy(() => import('@/pages/admin/StudentDeletion'));
 const AdminStudents = lazy(() => import('@/pages/admin/AdminStudents'));
 const UnitTeaching = lazy(() => import('@/pages/admin/UnitTeaching'));
@@ -56,6 +57,7 @@ function App() {
             {/* Admin Routes — 학생 관리 전용 */}
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<Navigate to="/admin/students" replace />} />
+              <Route path="student-check" element={<StudentCheck />} />
               <Route path="student-deletion" element={<StudentDeletion />} />
               <Route path="students" element={<AdminStudents />} />
               <Route path="subjects" element={<AdminSubjects />} />

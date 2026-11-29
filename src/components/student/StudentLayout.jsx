@@ -4,6 +4,7 @@ import { useSessionAuth } from "@/hooks/useSessionAuth";
 import { isStudent, clearSession } from "@/lib/auth";
 import { logout as logoutFromSheets } from "@/lib/sheetsApi";
 import { Home, Code2, Settings, LogOut, GraduationCap, Menu, X } from "lucide-react";
+import { useScreenCheck } from "@/hooks/useScreenCheck";
 import { usePageTracker } from "@/hooks/usePageTracker";
 import NotificationBell from "@/components/common/NotificationBell";
 import { SUBJECT_CONFIGS, resolveActiveSubjects } from "@/utils/subjectAccess";
@@ -26,6 +27,7 @@ export default function StudentLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   usePageTracker();
+  useScreenCheck(!loading && isStudent(user) ? user?.student_id : null);
 
   const handleLogout = async () => {
     await logoutFromSheets();        // 서버 세션도 함께 폐기합니다

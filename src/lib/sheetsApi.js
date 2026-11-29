@@ -199,3 +199,6 @@ export function listAlgorithmSubmissions(unitId) { return call('listAlgorithmSub
 export function saveAlgorithmSubmission(unitId, problemId, result) { return call('saveAlgorithmSubmission', {unit_id:unitId,problem_id:problemId,result}); }
 
 export function saveHTMLMissionSubmission(payload) { return call("saveHTMLMissionSubmission",payload); }
+
+export const checkPresence = (data) => call("checkPresence", data);
+export const adminScreenCheck = (mode) => call("adminScreenCheck", {mode});
