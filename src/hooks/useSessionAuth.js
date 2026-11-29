@@ -43,7 +43,7 @@ export function useSessionAuth() {
         // 반드시 서버에서 세션 검증
         const student = await validateSession();
 
-        if (cancelled) return;
+        if (cancelled || getSessionToken() !== token) return;
 
         if (!student || student.status !== "active") {
           clearSession();
@@ -64,7 +64,7 @@ export function useSessionAuth() {
 
       } catch (error) {
         // 인증 서버 오류 시 접근 차단
-        if (!cancelled) {
+        if (!cancelled && getSessionToken() === token) {
           setSessionUser(null);
           setUser(null);
         }
