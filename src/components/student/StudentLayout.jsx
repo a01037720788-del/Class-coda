@@ -44,6 +44,7 @@ export default function StudentLayout() {
         items.push({ path: cfg.path, label: cfg.label.replace(" 학습", ""), icon: Code2, key: cfg.key });
       }
     });
+    items.push({ path: "/student/playground", label: "Python 코딩실", icon: Code2, key: "playground" });
     items.push({ path: "/student/settings", label: "설정", icon: Settings, key: "settings" });
     setMenuItems(items);
   };

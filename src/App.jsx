@@ -25,6 +25,7 @@ const UnitTeaching = lazy(() => import('@/pages/admin/UnitTeaching'));
 const AdminSubjects = lazy(() => import('@/pages/admin/AdminSubjects'));
 
 // Student Pages (lazy) — Python / 저학년 Python / C++ 3과목
+const PythonPlayground = lazy(() => import('@/pages/student/PythonPlayground'));
 const StudentHome = lazy(() => import('@/pages/student/StudentHome'));
 const StudentSettings = lazy(() => import('@/pages/student/StudentSettings'));
 const StudentPythonUnits = lazy(() => import('@/pages/student/StudentPythonUnits'));
@@ -69,6 +70,7 @@ function App() {
             <Route path="/student" element={<StudentLayout />}>
               <Route index element={<Navigate to="/student/home" replace />} />
               <Route path="home" element={<StudentHome />} />
+              <Route path="playground" element={<PythonPlayground />} />
               <Route path="settings" element={<StudentSettings />} />
               <Route path="python" element={<SubjectGuard subjectKey="Python"><StudentPythonUnits /></SubjectGuard>} />
               <Route path="junior-python" element={<SubjectGuard subjectKey="저학년 Python"><StudentJuniorPythonUnits /></SubjectGuard>} />
