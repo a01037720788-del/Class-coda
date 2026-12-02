@@ -143,7 +143,7 @@ export default function CodeEditor({
     fontSize,
     fontFamily: fontStack,
     fontLigatures,
-    lineHeight: lineHeightNum * fontSize,
+    lineHeight: Math.ceil((exampleFontSize != null ? Math.max(1.65, lineHeightNum) : lineHeightNum) * fontSize),
     tabSize: 4,
     insertSpaces: true,
     detectIndentation: false,
@@ -185,7 +185,13 @@ export default function CodeEditor({
     },
     stickyScroll: { enabled: false },
     wordBasedSuggestions: "off",
-  }), [readOnly, fontSize, fontStack, fontLigatures, lineHeightNum, showLineNums, wordWrap]);
+  }), [readOnly, fontSize, fontStack, fontLigatures, lineHeightNum, showLineNums, wordWrap, exampleFontSize]);
+
+  useEffect(() => {
+    if (!mounted || exampleFontSize == null) return;
+    mounted.updateOptions({ fontSize, lineHeight: Math.ceil(Math.max(1.65, lineHeightNum) * fontSize) });
+    mounted.layout();
+  }, [mounted, exampleFontSize, fontSize, lineHeightNum]);
 
   const handleMount = (editor, monaco) => {
     editorRef.current = editor;

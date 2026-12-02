@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-export function useExampleFont(sid) {
-  const key = `coda_example_font_${sid || 'guest'}`;
+export function useExampleFont(sid, area = "reference") {
+  const key = `coda_example_font_${sid || 'guest'}${area === "student" ? "_student" : ""}`;
   const read = () => { try { return Math.max(12, Math.min(32, Number(localStorage.getItem(key)) || 18)); } catch { return 18; } };
   const [size, setSize] = useState(read);
   useEffect(() => { setSize(read()); }, [key]);
   const change = n => { const v = Math.max(12, Math.min(32,n)); setSize(v); try { localStorage.setItem(key,String(v)); } catch {} };
   return [size, change];
 }
-export function ExampleFontControls({size, change}) {
-  return <div className="flex items-center gap-2 flex-wrap mb-2"><Button type="button" size="sm" variant="outline" disabled={size<=12} onClick={()=>change(size-2)}>A−</Button><span className="text-xs">{size}px</span><Button type="button" size="sm" variant="outline" disabled={size>=32} onClick={()=>change(size+2)}>A+</Button><Button type="button" size="sm" variant="ghost" onClick={()=>change(18)}>초기 크기</Button></div>;
+export function ExampleFontControls({size, change, label = "글자 크기"}) {
+  return <div className="flex items-center gap-2 flex-wrap mb-2"><span className="text-xs text-gray-500">{label}</span><Button type="button" size="sm" variant="outline" disabled={size<=12} onClick={()=>change(size-2)}>A−</Button><span className="text-xs">{size}px</span><Button type="button" size="sm" variant="outline" disabled={size>=32} onClick={()=>change(size+2)}>A+</Button><Button type="button" size="sm" variant="ghost" onClick={()=>change(18)}>초기 크기</Button></div>;
 }
 // LCS alignment, bounded to avoid freezing on very large examples.
 export function differences(reference, actual) {

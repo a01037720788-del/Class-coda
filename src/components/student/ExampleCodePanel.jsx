@@ -46,6 +46,7 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
 
   const sid = user?.student_id;
   const [fontSize, changeFont] = useExampleFont(sid);
+  const [studentFontSize, changeStudentFont] = useExampleFont(sid, "student");
   const [feedback, setFeedback] = useState({});
   useEffect(() => { setFeedback({}); }, [sid, unitId]);
   const { theme } = useTheme(sid);
@@ -318,13 +319,14 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
               <div className={`grid grid-cols-1 ${isExpanded ? "fixed inset-0 z-[9999] bg-white grid-cols-2 gap-0 divide-x divide-gray-200 pt-12 overflow-hidden" : "md:grid-cols-2 gap-0 md:divide-x divide-gray-200"}`}>
                 {isExpanded && <div className="absolute inset-x-0 top-0 h-12 bg-slate-900 text-white flex items-center justify-between px-4 z-10"><span className="font-semibold text-sm">예제 {idx + 1} · 전체 화면 (원본 코드 50% / 작성 코드 50%)</span><Button type="button" size="sm" variant="outline" className="bg-white text-slate-900" onClick={() => setExpandedEditors(v => ({ ...v, [idx]: false }))}><Minimize2 className="w-4 h-4 mr-1" />전체 화면 닫기</Button></div>}
                 {/* 원본 코드 */}
-                <div className={`p-4 ${isExpanded ? "min-w-0 h-full overflow-y-auto" : ""}`}>
+                <div className={`p-4 min-w-0 ${isExpanded ? "min-w-0 h-full overflow-y-auto" : ""}`}>
                   <div className="flex items-center justify-between gap-2 mb-2"><p className="text-xs font-semibold text-gray-500">📖 원본 코드</p><Button type="button" size="sm" variant="outline" onClick={() => setExpandedEditors(s => ({...s, [idx]: !s[idx]}))} className="gap-1 text-xs">{isExpanded ? <Minimize2 className="w-3.5 h-3.5"/> : <Maximize2 className="w-3.5 h-3.5"/>}{isExpanded ? "전체 화면 닫기" : "전체 화면"}</Button></div>
-                  <ExampleFontControls size={fontSize} change={changeFont}/>
+                  <ExampleFontControls size={fontSize} change={changeFont} label="원본 글자 크기"/>
                   <div
-                    className="rounded-lg p-4 font-mono text-sm whitespace-pre overflow-auto"
+                    className="rounded-lg p-4 font-mono whitespace-pre overflow-auto"
                     style={{
                       fontSize,
+                      lineHeight: 1.65,
                       minHeight: isExpanded ? "65vh" : "160px",
                       maxHeight: isExpanded ? "75vh" : "300px",
                       backgroundColor: theme.example_code_bg || DEFAULT_THEME.example_code_bg,
@@ -353,11 +355,12 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
                 </div>
 
                 {/* 학생 에디터 */}
-                <div className={`p-4 ${isExpanded ? "min-w-0 h-full overflow-y-auto" : ""}`}>
+                <div className={`p-4 min-w-0 ${isExpanded ? "min-w-0 h-full overflow-y-auto" : ""}`}>
                   <p className="text-xs font-semibold text-gray-500 mb-2">✏️ 직접 따라쓰기</p>
+                  <ExampleFontControls size={studentFontSize} change={changeStudentFont} label="작성 글자 크기"/>
                   <PythonCodeEditor
                     value={studentCode}
-                    exampleFontSize={fontSize}
+                    exampleFontSize={studentFontSize}
                     exampleDifferences={feedback[idx]?.code === studentCode ? feedback[idx].diff : undefined}
                     onChange={v => {
                       setFeedback(f => ({...f, [idx]: undefined})); setStudentCodes(c => ({ ...c, [idx]: v }));
@@ -401,7 +404,7 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
                         <p className={`text-xs font-semibold mb-1 font-sans ${result.error ? "text-red-400" : "text-green-400"}`}>
                           {result.error ? "❌ 에러" : "✅ 실행 결과"}
                         </p>
-                        <pre className="whitespace-pre-wrap">{result.error || result.output || "(출력 없음)"}</pre>
+                        <pre className="whitespace-pre-wrap break-words" style={{ fontSize: studentFontSize, lineHeight: 1.65 }}>{result.error || result.output || "(출력 없음)"}</pre>
                       </div>
                       {result.matchStatus && result.matchStatus !== "none" && (
                         <div className={`flex items-center gap-2 p-2.5 rounded-lg text-sm font-semibold ${

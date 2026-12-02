@@ -31,6 +31,7 @@ export default function CppExamplePractice({ exampleCodes = [], user, unitId, un
 
   const sid = user?.student_id;
   const [fontSize, changeFont] = useExampleFont(sid);
+  const [studentFontSize, changeStudentFont] = useExampleFont(sid, "student");
   const [feedback, setFeedback] = useState({});
   useEffect(() => { setFeedback({}); }, [sid, unitId]);
   const completedIds = [
@@ -192,13 +193,14 @@ export default function CppExamplePractice({ exampleCodes = [], user, unitId, un
                 )}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-0 md:divide-x divide-gray-200">
                   {/* 완성 코드 (읽기 전용, 복사 방지) */}
-                  <div className="p-4">
+                  <div className="p-4 min-w-0">
                     <p className="text-xs font-semibold text-gray-500 mb-2">📖 완성 코드</p>
-                    <ExampleFontControls size={fontSize} change={changeFont}/>
+                    <ExampleFontControls size={fontSize} change={changeFont} label="원본 글자 크기"/>
                     <div
-                      className="rounded-lg p-4 font-mono text-sm whitespace-pre overflow-auto border border-gray-700 bg-gray-900 text-gray-100"
+                      className="rounded-lg p-4 font-mono whitespace-pre overflow-auto border border-gray-700 bg-gray-900 text-gray-100"
                       style={{
                         fontSize,
+                      lineHeight: 1.65,
                         minHeight: "240px",
                         maxHeight: "420px",
                         userSelect: "none",
@@ -222,11 +224,12 @@ export default function CppExamplePractice({ exampleCodes = [], user, unitId, un
                   </div>
 
                   {/* 학생 에디터 */}
-                  <div className="p-4">
+                  <div className="p-4 min-w-0">
                     <p className="text-xs font-semibold text-gray-500 mb-2">✏️ 직접 작성하기</p>
+                    <ExampleFontControls size={studentFontSize} change={changeStudentFont} label="작성 글자 크기"/>
                     <CppCodeEditor
                       value={studentCode}
-                    exampleFontSize={fontSize}
+                    exampleFontSize={studentFontSize}
                     exampleDifferences={feedback[idx]?.code === studentCode ? feedback[idx].diff : undefined}
                       onChange={v => { setFeedback(f => ({...f, [idx]: undefined})); setStudentCodes(c => ({ ...c, [idx]: v })); saveCode(idx, v); }}
                       defaultCode={starterCode}
