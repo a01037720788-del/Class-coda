@@ -1,3 +1,4 @@
+import { useExampleFont, ExampleFontControls, differences } from "./ExampleFeedback";
 import React, { useState, useEffect } from "react";
 import { saveExamplePractice } from "@/lib/dataAccess";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,9 @@ export default function CppExamplePractice({ exampleCodes = [], user, unitId, un
   const [localCompleted, setLocalCompleted] = useState([]);
 
   const sid = user?.student_id;
+  const [fontSize, changeFont] = useExampleFont(sid);
+  const [feedback, setFeedback] = useState({});
+  useEffect(() => { setFeedback({}); }, [sid, unitId]);
   const completedIds = [
     ...(progress?.completed_example_ids || []),
     ...localCompleted.filter(id => !(progress?.completed_example_ids || []).includes(id))
@@ -70,6 +74,7 @@ export default function CppExamplePractice({ exampleCodes = [], user, unitId, un
       toast({ title: "코드를 입력해주세요.", variant: "destructive" });
       return;
     }
+    setFeedback(f => ({...f, [idx]: {code, diff: differences(ec.reference_code || ec.code || "", code)}}));
     setChecking(c => ({ ...c, [idx]: true }));
     try {
       const referenceCode = ec.reference_code || ec.code || "";
@@ -189,9 +194,11 @@ export default function CppExamplePractice({ exampleCodes = [], user, unitId, un
                   {/* 완성 코드 (읽기 전용, 복사 방지) */}
                   <div className="p-4">
                     <p className="text-xs font-semibold text-gray-500 mb-2">📖 완성 코드</p>
+                    <ExampleFontControls size={fontSize} change={changeFont}/>
                     <div
                       className="rounded-lg p-4 font-mono text-sm whitespace-pre overflow-auto border border-gray-700 bg-gray-900 text-gray-100"
                       style={{
+                        fontSize,
                         minHeight: "240px",
                         maxHeight: "420px",
                         userSelect: "none",
@@ -219,7 +226,9 @@ export default function CppExamplePractice({ exampleCodes = [], user, unitId, un
                     <p className="text-xs font-semibold text-gray-500 mb-2">✏️ 직접 작성하기</p>
                     <CppCodeEditor
                       value={studentCode}
-                      onChange={v => { setStudentCodes(c => ({ ...c, [idx]: v })); saveCode(idx, v); }}
+                    exampleFontSize={fontSize}
+                    exampleDifferences={feedback[idx]?.code === studentCode ? feedback[idx].diff : undefined}
+                      onChange={v => { setFeedback(f => ({...f, [idx]: undefined})); setStudentCodes(c => ({ ...c, [idx]: v })); saveCode(idx, v); }}
                       defaultCode={starterCode}
                       showRunButton={false}
                       height="200px"
@@ -227,6 +236,7 @@ export default function CppExamplePractice({ exampleCodes = [], user, unitId, un
                     <p className="mt-2 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1.5">
                       {CPP_UNSUPPORTED_SHORT} 작성한 코드는 ‘작성 확인’으로 완성 코드와 비교해 볼 수 있습니다.
                     </p>
+                    {feedback[idx]?.code === studentCode && <p className="text-xs mt-2" role="status">{feedback[idx].diff.length ? "예제와 다른 부분을 빨간색으로 표시했습니다. ▏는 누락 위치입니다. (기존 채점 기준과 별개)" : "예제 코드와 일치합니다."}</p>}
                     <div className="flex gap-2 mt-2 flex-wrap">
                       <Button size="sm" onClick={() => handleCheck(idx, ec)} disabled={isChecking}
                         className="gap-1.5 bg-blue-600 hover:bg-blue-700 text-white">
@@ -235,7 +245,7 @@ export default function CppExamplePractice({ exampleCodes = [], user, unitId, un
                       </Button>
                       <Button size="sm" variant="outline"
                         onClick={() => {
-                          setStudentCodes(c => ({ ...c, [idx]: starterCode || "" }));
+                          setFeedback(f => ({...f, [idx]: undefined})); setStudentCodes(c => ({ ...c, [idx]: starterCode || "" }));
                           saveCode(idx, starterCode || "");
                         }}>
                         <RefreshCw className="w-3.5 h-3.5" />초기화

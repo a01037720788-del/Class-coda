@@ -20,6 +20,8 @@ export default function PythonCodeEditor({
   onRun,
   placeholder = "코드를 입력하세요...",
   height = "200px",
+  exampleFontSize,
+  exampleDifferences,
   bgColor,
   textColor,
   autoSaveKey = null,
@@ -108,6 +110,8 @@ export default function PythonCodeEditor({
           readOnly={readOnly}
           height={height}
           placeholder={placeholder}
+          exampleFontSize={exampleFontSize}
+          exampleDifferences={exampleDifferences}
         />
       </div>
 

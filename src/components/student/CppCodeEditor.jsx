@@ -27,6 +27,8 @@ export default function CppCodeEditor({
   onRun,
   placeholder = "코드를 입력하세요...",
   height = "200px",
+  exampleFontSize,
+  exampleDifferences,
   autoSaveKey = null,
   onAutoSave = null,
 }) {
@@ -77,6 +79,8 @@ export default function CppCodeEditor({
           readOnly={readOnly}
           height={height}
           placeholder={placeholder}
+          exampleFontSize={exampleFontSize}
+          exampleDifferences={exampleDifferences}
         />
       </div>
 

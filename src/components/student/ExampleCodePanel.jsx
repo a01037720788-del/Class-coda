@@ -1,3 +1,4 @@
+import { useExampleFont, ExampleFontControls, differences } from "./ExampleFeedback";
 import React, { useState, useEffect } from "react";
 import { runPython } from "@/lib/codeRunner";
 import { saveExamplePractice } from "@/lib/dataAccess";
@@ -44,6 +45,9 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
 
 
   const sid = user?.student_id;
+  const [fontSize, changeFont] = useExampleFont(sid);
+  const [feedback, setFeedback] = useState({});
+  useEffect(() => { setFeedback({}); }, [sid, unitId]);
   const { theme } = useTheme(sid);
 
   const completedIds = [...new Set([
@@ -140,6 +144,7 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
     }
     const stdin = stdinValues[idx] || "";
 
+    setFeedback(f => ({...f, [idx]: {code, diff: differences(ec.code || "", code)}}));
     setSubmitting(s => ({ ...s, [idx]: true }));
     try {
       // 아직 실행 결과가 없으면 자동 실행
@@ -315,9 +320,11 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
                 {/* 원본 코드 */}
                 <div className={`p-4 ${isExpanded ? "min-w-0 h-full overflow-y-auto" : ""}`}>
                   <div className="flex items-center justify-between gap-2 mb-2"><p className="text-xs font-semibold text-gray-500">📖 원본 코드</p><Button type="button" size="sm" variant="outline" onClick={() => setExpandedEditors(s => ({...s, [idx]: !s[idx]}))} className="gap-1 text-xs">{isExpanded ? <Minimize2 className="w-3.5 h-3.5"/> : <Maximize2 className="w-3.5 h-3.5"/>}{isExpanded ? "전체 화면 닫기" : "전체 화면"}</Button></div>
+                  <ExampleFontControls size={fontSize} change={changeFont}/>
                   <div
                     className="rounded-lg p-4 font-mono text-sm whitespace-pre overflow-auto"
                     style={{
+                      fontSize,
                       minHeight: isExpanded ? "65vh" : "160px",
                       maxHeight: isExpanded ? "75vh" : "300px",
                       backgroundColor: theme.example_code_bg || DEFAULT_THEME.example_code_bg,
@@ -350,8 +357,10 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
                   <p className="text-xs font-semibold text-gray-500 mb-2">✏️ 직접 따라쓰기</p>
                   <PythonCodeEditor
                     value={studentCode}
+                    exampleFontSize={fontSize}
+                    exampleDifferences={feedback[idx]?.code === studentCode ? feedback[idx].diff : undefined}
                     onChange={v => {
-                      setStudentCodes(c => ({ ...c, [idx]: v }));
+                      setFeedback(f => ({...f, [idx]: undefined})); setStudentCodes(c => ({ ...c, [idx]: v }));
                       setResults(r => ({ ...r, [idx]: null }));
                       saveCode(idx, v);
                     }}
@@ -362,6 +371,7 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
                     textColor={theme.student_code_text}
                     hideStdin
                   />
+                    {feedback[idx]?.code === studentCode && <p className="text-xs mt-2" role="status">{feedback[idx].diff.length ? "예제와 다른 부분을 빨간색으로 표시했습니다. ▏는 누락 위치입니다. (기존 채점 기준과 별개)" : "예제 코드와 일치합니다."}</p>}
                   <div className="flex gap-2 mt-2">
                     <Button size="sm" onClick={() => handleRun(idx, ec)} disabled={isRunning || isSubmitting}
                       className="gap-1.5 bg-green-600 hover:bg-green-700 text-white">
@@ -375,7 +385,7 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
                     </Button>
                     <Button size="sm" variant="outline"
                       onClick={() => {
-                        setStudentCodes(c => ({ ...c, [idx]: "" }));
+                        setFeedback(f => ({...f, [idx]: undefined})); setStudentCodes(c => ({ ...c, [idx]: "" }));
                         setResults(r => ({ ...r, [idx]: null }));
                         saveCode(idx, "");
                         saveResult(idx, {});
