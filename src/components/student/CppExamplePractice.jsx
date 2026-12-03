@@ -1,4 +1,4 @@
-import { useExampleFont, ExampleFontControls, differences, ExampleDiffDetails } from "./ExampleFeedback";
+import { useExampleFont, ExampleFontControls, differences, ExampleDiffDetails, ReferenceHighlights } from "./ExampleFeedback";
 import React, { useState, useEffect } from "react";
 import { saveExamplePractice } from "@/lib/dataAccess";
 import { Button } from "@/components/ui/button";
@@ -216,10 +216,9 @@ export default function CppExamplePractice({ exampleCodes = [], user, unitId, un
                         if ((e.ctrlKey || e.metaKey) && (e.key === "c" || e.key === "C")) e.preventDefault();
                         if ((e.ctrlKey || e.metaKey) && (e.key === "a" || e.key === "A")) e.preventDefault();
                       }}
-                      dangerouslySetInnerHTML={{
-                        __html: highlightCode(referenceCode || "// 코드가 없습니다.", "cpp")
-                      }}
-                    />
+                      >
+                      {feedback[idx]?.code === studentCode && feedback[idx].diff.length ? <ReferenceHighlights code={referenceCode} diff={feedback[idx].diff}/> : <span dangerouslySetInnerHTML={{__html: highlightCode(referenceCode || "// 코드가 없습니다.", "cpp")}}/>}
+                    </div>
                     <p className="text-[10px] text-gray-400 mt-1.5">참고용 코드 — 직접 작성해 보세요</p>
                   </div>
 

@@ -1,4 +1,4 @@
-import { useExampleFont, ExampleFontControls, differences, ExampleDiffDetails } from "./ExampleFeedback";
+import { useExampleFont, ExampleFontControls, differences, ExampleDiffDetails, ReferenceHighlights } from "./ExampleFeedback";
 import React, { useState, useEffect } from "react";
 import { runPython } from "@/lib/codeRunner";
 import { saveExamplePractice } from "@/lib/dataAccess";
@@ -340,7 +340,7 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
                     onCut={e => e.preventDefault()}
                     onContextMenu={e => e.preventDefault()}
                   >
-                    {ec.code || "# 코드가 없습니다."}
+                    {feedback[idx]?.code === studentCode && feedback[idx].diff.length ? <ReferenceHighlights code={ec.code} diff={feedback[idx].diff}/> : (ec.code || "# 코드가 없습니다.")}
                   </div>
                   <div className="mt-2">
                     <StdinInput
