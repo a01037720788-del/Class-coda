@@ -112,7 +112,7 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
         }
       }
 
-      const isCorrect = !error && (!expected || compareOutput(output, expected, "normalize", code));
+      const isCorrect = !error && !!expected && compareOutput(output, expected, "normalize", code);
       const matchStatus = error ? "error" : expected ? (isCorrect ? "match" : "mismatch") : "none";
       const resultData = { output, error, matchStatus, isCorrect };
 
@@ -144,8 +144,11 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
       return;
     }
     const stdin = stdinValues[idx] || "";
+    const normalize = value => String(value ?? "").replace(/\r\n?/g, "\n").replace(/\n+$/, "");
+    const reference = normalize(ec.code);
+    const codeMatches = !!reference.trim() && normalize(code) === reference;
 
-    setFeedback(f => ({...f, [idx]: {code, diff: differences(ec.code || "", code)}}));
+    setFeedback(f => ({...f, [idx]: {code, diff: differences(reference, normalize(code))}}));
     setSubmitting(s => ({ ...s, [idx]: true }));
     try {
       // 아직 실행 결과가 없으면 자동 실행
@@ -172,8 +175,8 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
           const output = data?.output || "";
           const error = data?.error || "";
 
-          const isCorrect = !error && (!expected || compareOutput(output, expected, "normalize", code));
-          const matchStatus = error ? "error" : expected ? (isCorrect ? "match" : "mismatch") : "none";
+          const isCorrect = !error && codeMatches;
+          const matchStatus = error ? "error" : isCorrect ? "match" : "mismatch";
           resultData = { output, error, matchStatus, isCorrect };
           setResults(r => ({ ...r, [idx]: resultData }));
           saveResult(idx, resultData);
@@ -188,7 +191,7 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
 
       const output = resultData?.output || "";
       const error = resultData?.error || "";
-      const isCorrect = !error && (!expected || compareOutput(output, expected, "normalize", code));
+      const isCorrect = !error && codeMatches;
 
       // 정답이면 진행도 데이터 준비 (단일 RPC로 submission + progress 저장)
       let progressUpdate = null;
@@ -247,7 +250,7 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
       } else if (isCorrect) {
         toast({ title: "✅ 제출 완료!", description: "이미 완료된 예제입니다." });
       } else {
-        toast({ title: "📝 제출 완료", description: error ? "에러가 있습니다. 다시 확인해 주세요." : "결과가 다릅니다. 다시 확인해 주세요." });
+        toast({ title: "📝 제출 완료", description: error ? "에러가 있습니다. 다시 확인해 주세요." : "원본 예제 코드와 다른 부분을 확인해 주세요." });
       }
     } finally {
       setSubmitting(s => ({ ...s, [idx]: false }));
@@ -374,7 +377,7 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
                     textColor={theme.student_code_text}
                     hideStdin
                   />
-                    {feedback[idx]?.code === studentCode && <p className="text-xs mt-2" role="status">{feedback[idx].diff.length ? "예제와 다른 부분을 빨간색으로 표시했습니다. ▏는 누락 위치입니다. (기존 채점 기준과 별개)" : "예제 코드와 일치합니다."}</p>}
+                    {feedback[idx]?.code === studentCode && <p className="text-xs mt-2" role="status">{feedback[idx].diff.length ? "예제와 다른 부분을 빨간색으로 표시했습니다. ▏는 누락 위치입니다." : "예제 코드와 일치합니다."}</p>}
                   <div className="flex gap-2 mt-2">
                     <Button size="sm" onClick={() => handleRun(idx, ec)} disabled={isRunning || isSubmitting}
                       className="gap-1.5 bg-green-600 hover:bg-green-700 text-white">
