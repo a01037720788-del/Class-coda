@@ -1,4 +1,4 @@
-import { useExampleFont, ExampleFontControls, differences } from "./ExampleFeedback";
+import { useExampleFont, ExampleFontControls, differences, ExampleDiffDetails } from "./ExampleFeedback";
 import React, { useState, useEffect } from "react";
 import { runPython } from "@/lib/codeRunner";
 import { saveExamplePractice } from "@/lib/dataAccess";
@@ -377,7 +377,7 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
                     textColor={theme.student_code_text}
                     hideStdin
                   />
-                    {feedback[idx]?.code === studentCode && <p className="text-xs mt-2" role="status">{feedback[idx].diff.length ? "예제와 다른 부분을 빨간색으로 표시했습니다. ▏는 누락 위치입니다." : "예제 코드와 일치합니다."}</p>}
+                    {feedback[idx]?.code === studentCode && <ExampleDiffDetails diff={feedback[idx].diff}/>}
                   <div className="flex gap-2 mt-2">
                     <Button size="sm" onClick={() => handleRun(idx, ec)} disabled={isRunning || isSubmitting}
                       className="gap-1.5 bg-green-600 hover:bg-green-700 text-white">

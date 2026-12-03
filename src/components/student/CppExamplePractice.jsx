@@ -1,4 +1,4 @@
-import { useExampleFont, ExampleFontControls, differences } from "./ExampleFeedback";
+import { useExampleFont, ExampleFontControls, differences, ExampleDiffDetails } from "./ExampleFeedback";
 import React, { useState, useEffect } from "react";
 import { saveExamplePractice } from "@/lib/dataAccess";
 import { Button } from "@/components/ui/button";
@@ -239,7 +239,7 @@ export default function CppExamplePractice({ exampleCodes = [], user, unitId, un
                     <p className="mt-2 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1.5">
                       {CPP_UNSUPPORTED_SHORT} 작성한 코드는 ‘작성 확인’으로 완성 코드와 비교해 볼 수 있습니다.
                     </p>
-                    {feedback[idx]?.code === studentCode && <p className="text-xs mt-2" role="status">{feedback[idx].diff.length ? "예제와 다른 부분을 빨간색으로 표시했습니다. ▏는 누락 위치입니다. (기존 채점 기준과 별개)" : "예제 코드와 일치합니다."}</p>}
+                    {feedback[idx]?.code === studentCode && <ExampleDiffDetails diff={feedback[idx].diff}/>}
                     <div className="flex gap-2 mt-2 flex-wrap">
                       <Button size="sm" onClick={() => handleCheck(idx, ec)} disabled={isChecking}
                         className="gap-1.5 bg-blue-600 hover:bg-blue-700 text-white">
