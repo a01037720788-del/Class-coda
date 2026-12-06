@@ -1,3 +1,4 @@
+import TurtleGraphics from "./TurtleGraphics";
 import { useExampleFont, ExampleFontControls, differences, ExampleDiffDetails, ReferenceHighlights } from "./ExampleFeedback";
 import React, { useState, useEffect } from "react";
 import { runPython } from "@/lib/codeRunner";
@@ -114,7 +115,7 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
 
       const isCorrect = !error && !!expected && compareOutput(output, expected, "normalize", code);
       const matchStatus = error ? "error" : expected ? (isCorrect ? "match" : "mismatch") : "none";
-      const resultData = { output, error, matchStatus, isCorrect };
+      const resultData = { output, error, matchStatus, isCorrect, graphics: data?.graphics || [] };
 
       setResults(r => ({ ...r, [idx]: resultData }));
       saveResult(idx, resultData);
@@ -177,7 +178,7 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
 
           const isCorrect = !error && codeMatches;
           const matchStatus = error ? "error" : isCorrect ? "match" : "mismatch";
-          resultData = { output, error, matchStatus, isCorrect };
+          resultData = { output, error, matchStatus, isCorrect, graphics: data?.graphics || [] };
           setResults(r => ({ ...r, [idx]: resultData }));
           saveResult(idx, resultData);
         } catch (runErr) {
@@ -407,8 +408,9 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
                         <p className={`text-xs font-semibold mb-1 font-sans ${result.error ? "text-red-400" : "text-green-400"}`}>
                           {result.error ? "❌ 에러" : "✅ 실행 결과"}
                         </p>
-                        <pre className="whitespace-pre-wrap break-words" style={{ fontSize: studentFontSize, lineHeight: 1.65 }}>{result.error || result.output || "(출력 없음)"}</pre>
+                        <pre className="whitespace-pre-wrap break-words" style={{ fontSize: studentFontSize, lineHeight: 1.65 }}>{result.error || result.output || (result.graphics?.length ? "" : "(출력 없음)")}</pre>
                       </div>
+                      <TurtleGraphics commands={result.graphics}/>
                       {result.matchStatus && result.matchStatus !== "none" && (
                         <div className={`flex items-center gap-2 p-2.5 rounded-lg text-sm font-semibold ${
                           result.matchStatus === "match" ? "bg-green-50 text-green-700 border border-green-200"

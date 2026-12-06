@@ -1,3 +1,4 @@
+import turtleSource from "../pages/student/turtle.py?raw";
 /**
  * 독립 코드 실행 레이어 (Code Runner)
  *
@@ -42,6 +43,8 @@ let _pyodideLoading = false;
 const WORKER_SOURCE = `
 let pyodide = null;
 let loading = false;
+let turtleCommands = [];
+self.codaTurtle = raw => { if (turtleCommands.length >= 10000) throw new Error("Turtle drawing limit exceeded"); turtleCommands.push(JSON.parse(raw)); };
 
 async function ensurePyodide() {
   if (pyodide) return pyodide;
@@ -61,10 +64,14 @@ async function ensurePyodide() {
 
 async function runSimple(code, stdin) {
   const py = await ensurePyodide();
+  turtleCommands = [];
+  py.FS.writeFile("/home/pyodide/turtle.py", ${JSON.stringify(turtleSource)});
   py.globals.set("_student_code", code);
   py.globals.set("_stdin_text", stdin || "");
   await py.runPythonAsync([
     "import sys, io, builtins, traceback",
+    "sys.path.insert(0, '/home/pyodide') if '/home/pyodide' not in sys.path else None",
+    "sys.modules.pop('turtle', None)",
     "_stdin = io.StringIO(_stdin_text)",
     "_stdout = io.StringIO()",
     "_stderr = io.StringIO()",
@@ -88,7 +95,7 @@ async function runSimple(code, stdin) {
   const stdout = py.globals.get("_result_stdout") || "";
   const stderr = py.globals.get("_result_stderr") || "";
   const error = py.globals.get("_result_error") || "";
-  return { output: stdout, error: error || stderr, exit_code: (error || stderr) ? 1 : 0 };
+  return { graphics: turtleCommands, output: stdout, error: error || stderr, exit_code: (error || stderr) ? 1 : 0 };
 }
 
 async function runJudge(code, testCases) {
@@ -157,7 +164,8 @@ async function runJudge(code, testCases) {
   };
 }
 
-self.onmessage = async (e) => {
+let queue = Promise.resolve();
+self.onmessage = (e) => { queue = queue.then(async () => {
   const { id, type, code, stdin, testCases } = e.data;
   try {
     let result;
@@ -170,7 +178,7 @@ self.onmessage = async (e) => {
   } catch (err) {
     self.postMessage({ id, output: "", error: "Pyodide 실행 오류: " + (err.message || String(err)), exit_code: 1 });
   }
-};
+}); };
 `;
 
 function getPyodideWorker() {

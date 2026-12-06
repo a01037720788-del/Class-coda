@@ -1,3 +1,4 @@
+import TurtleGraphics from "./TurtleGraphics";
 import React, { useRef, useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Play, RefreshCw, Save } from "lucide-react";
@@ -145,6 +146,7 @@ export default function PythonCodeEditor({
         </div>
       )}
 
+      <TurtleGraphics commands={result?.graphics}/>
       {result && (
         <div className={`rounded-lg border text-xs font-mono p-3 ${
           result.error ? "bg-red-950 border-red-800 text-red-300" : "bg-gray-950 border-gray-700 text-gray-200"
@@ -152,7 +154,7 @@ export default function PythonCodeEditor({
           <p className={`text-xs font-semibold mb-1 font-sans ${result.error ? "text-red-400" : "text-green-400"}`}>
             {result.error ? "❌ 에러" : "✅ 실행 결과"}
           </p>
-          <pre className="whitespace-pre-wrap break-all">{result.error || result.output || "(출력 없음)"}</pre>
+          <pre className="whitespace-pre-wrap break-all">{result.error || result.output || (result.graphics?.length ? "" : "(출력 없음)")}</pre>
         </div>
       )}
     </div>
