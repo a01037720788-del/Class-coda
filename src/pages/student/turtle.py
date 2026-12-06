@@ -73,7 +73,11 @@ class Turtle:
     def write(self,arg,move=False,align='left',font=('Arial',12,'normal')):_emit('text',x=self.x,y=self.y,text=str(arg),align=align,font=list(font),color=self.pc)
     def clear(self):_emit('clear')
     def reset(self):self.clear();self.__init__()
-    def speed(self,*a):return 0
+    def speed(self,value=None):
+        if value is None:return getattr(self,"_speed",3)
+        names={"fastest":0,"fast":10,"normal":6,"slow":3,"slowest":1}
+        self._speed=max(0,min(10,int(names.get(value,value))))
+        _emit("speed",value=self._speed)
     def hideturtle(self):pass
     ht=hideturtle
     def showturtle(self):pass

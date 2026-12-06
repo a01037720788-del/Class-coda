@@ -1,3 +1,4 @@
+import { prepareTurtleWindow, showTurtleWindow } from "@/lib/turtleWindow";
 import TurtleGraphics from "./TurtleGraphics";
 import { useExampleFont, ExampleFontControls, differences, ExampleDiffDetails, ReferenceHighlights } from "./ExampleFeedback";
 import React, { useState, useEffect } from "react";
@@ -96,10 +97,12 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
       toast({ title: "코드를 입력해주세요.", variant: "destructive" });
       return;
     }
+    const turtleWindow = prepareTurtleWindow(code);
     setRunning(r => ({ ...r, [idx]: true }));
     try {
       const stdin = stdinValues[idx] || "";
       const data = await runPython({ code, mode: "simple", stdin });
+      showTurtleWindow(turtleWindow, data?.graphics, data?.error);
       const output = data?.output || "";
       const error = data?.error || "";
 
@@ -153,6 +156,7 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
     const reference = normalize(ec.code);
     const codeMatches = !!reference.trim() && normalize(code) === reference;
 
+    const turtleWindow = prepareTurtleWindow(code);
     setFeedback(f => ({...f, [idx]: {code, diff: differences(reference, normalize(code))}}));
     setSubmitting(s => ({ ...s, [idx]: true }));
     try {
@@ -177,6 +181,7 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
         setRunning(r => ({ ...r, [idx]: true }));
         try {
           const data = await runPython({ code, mode: "simple", stdin });
+      showTurtleWindow(turtleWindow, data?.graphics, data?.error);
           const output = data?.output || "";
           const error = data?.error || "";
 

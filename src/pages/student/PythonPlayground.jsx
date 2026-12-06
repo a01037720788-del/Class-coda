@@ -1,3 +1,4 @@
+import { prepareTurtleWindow, showTurtleWindow } from "@/lib/turtleWindow";
 import React, { useState, useRef, useEffect } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import CodeEditor from '@/components/student/CodeEditor';
@@ -37,10 +38,11 @@ function Workspace({ id }) {
   function finish(message) { clearTimeout(timer.current); worker.current?.terminate(); worker.current=null; setBusy(false); setStatus(message); }
   function run() {
     if(worker.current) return;
+    const turtleWindow=prepareTurtleWindow(draft.code); const commands=[];
     setOutput(''); setGraphics(false); if(canvas.current){canvas.current.width=600;canvas.current.height=400;canvas.current.style.backgroundColor='white';} setBusy(true); setStatus('Python 실행 환경 준비 중...');
     try {
       const w = new Worker(new URL('./pythonPlayground.worker.js', import.meta.url), {type:'module'}); worker.current=w;
-      w.onmessage = ({data}) => { if(worker.current!==w) return; if(data.type==='ready') {setStatus('실행 중...'); clearTimeout(timer.current); timer.current=setTimeout(()=>finish('실행 시간 초과 (10초)'),10000);} else if(data.type==='turtle') draw(data.command); else if(data.type==='output') setOutput(prev=>(prev+data.text).slice(0,100000)); else if(data.type==='done') finish(data.ok?'실행 완료':'실행 오류'); };
+      w.onmessage = ({data}) => { if(worker.current!==w) return; if(data.type==='ready') {setStatus('실행 중...'); clearTimeout(timer.current); timer.current=setTimeout(()=>finish('실행 시간 초과 (10초)'),10000);} else if(data.type==='turtle') {commands.push(data.command);draw(data.command);} else if(data.type==='output') setOutput(prev=>(prev+data.text).slice(0,100000)); else if(data.type==='done') {showTurtleWindow(turtleWindow,commands,data.ok?'':'실행 오류');finish(data.ok?'실행 완료':'실행 오류');} };
       w.onerror=()=>finish('실행 환경 오류: 인터넷 연결을 확인해 주세요.');
       timer.current=setTimeout(()=>finish('Python 로딩 시간 초과'),60000);
       w.postMessage(draft);

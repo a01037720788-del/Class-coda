@@ -1,3 +1,4 @@
+import { prepareTurtleWindow, showTurtleWindow } from "@/lib/turtleWindow";
 import TurtleGraphics from "./TurtleGraphics";
 import React, { useRef, useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
@@ -71,6 +72,7 @@ export default function PythonCodeEditor({
   const editorTheme = EDITOR_THEMES[themeKey] || EDITOR_THEMES["vscode-dark"];
 
   const handleRun = async () => {
+    const turtleWindow = prepareTurtleWindow(value);
     setRunning(true);
     setResult(null);
     try {
@@ -78,10 +80,12 @@ export default function PythonCodeEditor({
       const s = stdinValue || stdinInput || "";
       if (s) payload.stdin = s;
       const data = await runPython(payload);
+      showTurtleWindow(turtleWindow, data?.graphics, data?.error);
       setResult(data);
       if (onRun) onRun(data);
     } catch (e) {
       const errData = { error: e.message || "실행 오류" };
+      showTurtleWindow(turtleWindow, [], errData.error);
       setResult(errData);
       if (onRun) onRun(errData);
     } finally {
