@@ -27,15 +27,16 @@ export default function StudentHome() {
       const u = getSessionUser();
       const sid = studentData?.id || u?.student_id;
 
-      const unitLists = await Promise.all(
-        SUBJECT_CONFIGS.map(cfg => loadUnits(cfg.key, { metadataOnly: true }))
-      );
+      const [unitLists, allProgress] = await Promise.all([
+        Promise.all(SUBJECT_CONFIGS.map(cfg => loadUnits(cfg.key, { metadataOnly: true }))),
+        sid ? loadAllProgress(sid) : Promise.resolve([]),
+      ]);
       const map = {};
       SUBJECT_CONFIGS.forEach((cfg, i) => { map[cfg.key] = unitLists[i] || []; });
 
       let prog = [];
       if (sid) {
-        prog = await loadAllProgress(sid);
+        prog = allProgress;
         prog = prog.filter(p => !p.unit_title?.startsWith("__"));
       }
 

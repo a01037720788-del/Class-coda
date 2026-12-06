@@ -56,11 +56,10 @@ export default function StudentPythonUnits({ subject = "python", subjectName = "
   }, []);
 
   const loadData = async (u) => {
-    const data = await loadUnits(subject);
-    setUnits(data);
     const sid = u?.student_id;
+    const [data, progs] = await Promise.all([loadUnits(subject), sid ? loadAllProgress(sid) : Promise.resolve([])]);
+    setUnits(data);
     if (sid) {
-      const progs = await loadAllProgress(sid);
       setProgresses(progs.filter(p => p.unit_type === subject || p.subject_type === subject || (!p.unit_type && !p.subject_type && data.some(u => String(u.id) === String(p.unit_id)))));
     }
   };

@@ -32,7 +32,25 @@ export function clearToken() {
   setToken("");
 }
 
-async function call(action, payload = {}) {
+// Share only simultaneous identical reads, never completed results or writes.
+const pendingReads = new Map();
+const shareableReads = new Set(["getStudentProfile", "getStudentSubjects", "getStudentProgress", "getStudentUnitOverrides", "adminListUnitOverrides", "adminListStudents"]);
+function call(action, payload = {}) {
+  if (!shareableReads.has(action)) {
+    // A subsequent read must not join a request started before a mutation.
+    pendingReads.clear();
+    return request(action, payload);
+  }
+  const key = JSON.stringify([getToken(), action, payload]);
+  if (pendingReads.has(key)) return pendingReads.get(key);
+  const promise = request(action, payload).finally(() => {
+    if (pendingReads.get(key) === promise) pendingReads.delete(key);
+  });
+  pendingReads.set(key, promise);
+  return promise;
+}
+
+async function request(action, payload = {}) {
   if (!isConfigured()) {
     throw new Error("백엔드 주소가 설정되지 않았습니다. (VITE_SHEETS_API_URL)");
   }

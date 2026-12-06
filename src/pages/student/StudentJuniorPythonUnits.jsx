@@ -56,11 +56,10 @@ export default function StudentJuniorPythonUnits() {
   }, []);
 
   const loadData = async (u) => {
-    const data = await loadUnits("junior_python");
-    setUnits(data);
     const sid = u?.student_id;
+    const [data, progs] = await Promise.all([loadUnits("junior_python"), sid ? loadAllProgress(sid) : Promise.resolve([])]);
+    setUnits(data);
     if (sid) {
-      const progs = await loadAllProgress(sid);
       // junior_python 전용 progress 구분: unit_id prefix 또는 unit_title로 구분
       setProgresses(progs.filter(p => p.unit_type === "junior_python"));
     }

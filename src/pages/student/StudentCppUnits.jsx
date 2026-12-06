@@ -159,11 +159,10 @@ export default function StudentCppUnits() {
   }, []);
 
   const loadData = async (u) => {
-    const data = await loadUnits("cpp");
-    setUnits(data);
     const sid = u?.student_id;
+    const [data, progs] = await Promise.all([loadUnits("cpp"), sid ? loadAllProgress(sid) : Promise.resolve([])]);
+    setUnits(data);
     if (sid) {
-      const progs = await loadAllProgress(sid);
       setProgresses(progs);
     }
   };

@@ -169,7 +169,10 @@ self.onmessage = (e) => { queue = queue.then(async () => {
   const { id, type, code, stdin, testCases } = e.data;
   try {
     let result;
-    if (type === "judge") {
+    if (type === "warmup") {
+      await ensurePyodide();
+      result = { ready: true };
+    } else if (type === "judge") {
       result = await runJudge(code, testCases || []);
     } else {
       result = await runSimple(code, stdin || "");
@@ -186,7 +189,7 @@ function getPyodideWorker() {
   try {
     const blob = new Blob([WORKER_SOURCE], { type: "application/javascript" });
     const url = URL.createObjectURL(blob);
-    _pyodideWorker = new Worker(url);
+    try { _pyodideWorker = new Worker(url); } finally { URL.revokeObjectURL(url); }
     _pyodideWorker.onerror = () => {
       _pyodideWorker = null;
     };
@@ -194,6 +197,16 @@ function getPyodideWorker() {
   } catch {
     return null;
   }
+}
+
+// Warm up once per worker, without executing student code.
+let warmedWorker = null;
+export function warmPython() {
+  const worker = getPyodideWorker();
+  if (!worker || warmedWorker === worker) return;
+  warmedWorker = worker;
+  try { worker.postMessage({ id: 0, type: "warmup" }); }
+  catch { warmedWorker = null; }
 }
 
 function runPythonViaPyodide(type, code, stdin, testCases, timeout = 8000) {

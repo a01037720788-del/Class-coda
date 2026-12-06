@@ -25,15 +25,11 @@ export async function deleteAppUser() { throw new Error("계정 삭제는 지원
 // CODA_003: 원본 JSON에 Google Sheets 단원 변경분을 합칩니다.
 // 기존 단원 ID를 그대로 유지하여 학습 진도와 제출 기록의 연결을 보존합니다.
 async function mergeStudentUnits(subjectType) {
-  const originals = await loadUnitsFromRepo(subjectType);
-  let overrides = [];
-  try {
-    const response = await getStudentUnitOverrides(subjectType);
-    overrides = Array.isArray(response.units) ? response.units : [];
-  } catch (error) {
+  const [originals, overrides] = await Promise.all([loadUnitsFromRepo(subjectType), getStudentUnitOverrides(subjectType).then(response => Array.isArray(response.units) ? response.units : []).catch(error => {
     // API가 일시적으로 실패해도 원본 단원은 학습할 수 있습니다.
     console.warn(`[CODA_003] ${subjectType} 단원 변경분 조회 실패:`, error);
-  }
+    return [];
+  })]);
   const byId = new Map(overrides.filter(u => u && u.id != null).map(u => [String(u.id), u]));
   const merged = originals.map(unit => {
     const override = byId.get(String(unit.id));
@@ -67,8 +63,7 @@ export async function loadGenericUnits(subjectType, subjectId) {
 
 // ─── Admin: Unit CRUD ─────
 export async function loadAllUnits(subjectType) {
-  const original = await loadUnitsFromRepo(subjectType);
-  const response = await adminListUnitOverrides(subjectType);
+  const [original, response] = await Promise.all([loadUnitsFromRepo(subjectType), adminListUnitOverrides(subjectType)]);
   const replacements = new Map((response.units || []).map(unit => [String(unit.id), unit]));
   const merged = original.map(unit => replacements.get(String(unit.id)) || unit);
   const existing = new Set(original.map(unit => String(unit.id)));

@@ -22,12 +22,14 @@ export async function loadUnitsFromRepo(subjectType) {
   if (!isSupportedSubject(subjectType)) return [];
   if (cache.has(subjectType)) return cache.get(subjectType);
 
-  const res = await fetch(`${BASE}data/units/${subjectType}.json`);
-  if (!res.ok) throw new Error(`단원 데이터를 불러올 수 없습니다 (${subjectType}, HTTP ${res.status})`);
-
-  const units = await res.json();
-  cache.set(subjectType, units);
-  return units;
+  const pending = (async () => {
+    const res = await fetch(`${BASE}data/units/${subjectType}.json`);
+    if (!res.ok) throw new Error(`단원 데이터를 불러올 수 없습니다 (${subjectType}, HTTP ${res.status})`);
+    return res.json();
+  })();
+  cache.set(subjectType, pending);
+  try { return await pending; }
+  catch (error) { if (cache.get(subjectType) === pending) cache.delete(subjectType); throw error; }
 }
 
 /** 학생 화면용: 활성 단원만, 단원 번호 순으로 반환합니다. */

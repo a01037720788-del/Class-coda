@@ -1,7 +1,7 @@
 import TurtleGraphics from "./TurtleGraphics";
 import { useExampleFont, ExampleFontControls, differences, ExampleDiffDetails, ReferenceHighlights } from "./ExampleFeedback";
 import React, { useState, useEffect } from "react";
-import { runPython } from "@/lib/codeRunner";
+import { runPython, warmPython } from "@/lib/codeRunner";
 import { saveExamplePractice } from "@/lib/dataAccess";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +30,10 @@ export default function ExampleCodePanel({ exampleCodes = [], user, unitId, unit
   const [localCompleted, setLocalCompleted] = useState([]);
   const [stdinValues, setStdinValues] = useState({});
   const [expandedEditors, setExpandedEditors] = useState({});
+  useEffect(() => {
+    const timer = setTimeout(warmPython, 350);
+    return () => clearTimeout(timer);
+  }, []);
   useEffect(() => {
     if (!Object.values(expandedEditors).some(Boolean)) return;
     const oldOverflow = document.body.style.overflow;
